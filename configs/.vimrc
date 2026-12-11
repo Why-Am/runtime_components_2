@@ -18,7 +18,6 @@ set relativenumber          " relative line numbers for easier jumping
 set ruler                   " cursor position in the bottom right
 set showcmd                 " show partially typed commands
 set laststatus=2            " always show the status line
-set showmatch               " briefly jump to the matching bracket
 set scrolloff=5             " keep 5 lines visible above/below the cursor
 set colorcolumn=80          " vertical guide at column 80
 set wildmenu                " tab-completion menu for : commands
