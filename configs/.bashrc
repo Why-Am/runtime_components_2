@@ -73,6 +73,3 @@ export PAGER=less
 if [ -d "$HOME/bin" ]; then
     PATH="$HOME/bin:$PATH"
 fi
-
-# For lazygit
-export PATH="$HOME/.local/bin:$PATH"
