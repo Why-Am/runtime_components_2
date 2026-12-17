@@ -9,6 +9,7 @@ syntax on                   " color the code
 filetype plugin indent on   " language-aware indentation (C, Python, ...)
 set encoding=utf-8
 set backspace=indent,eol,start  " backspace works the way you expect
+set ttimeoutlen=10          " makes escape key work instantly in all scenarios
 
 " ---------------------------------------------------------------------------
 " What you see
