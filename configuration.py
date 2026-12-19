@@ -5,6 +5,11 @@ from sys import exit
 
 from library.installation_config_class import InstallationConfig
 
+# For edit_and_install.py
+WINDOWS_EDITOR = "nvim"
+LINUX_EDITOR = "vim"
+MACOS_EDITOR = "vim"
+
 INSTALLATION_CONFIGS = (
     InstallationConfig(
         filename = "dummy.conf",

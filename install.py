@@ -1,16 +1,13 @@
 """Script that installs the config files"""
 
-import platform
 from pathlib import Path
 from sys import argv, exit, stderr
 
 from configuration import INSTALLATION_CONFIGS
+from library.operating_system import OS, get_running_os
 
 USAGE = "USAGE: install.py [--dry-run]"
 
-WINDOWS = "Windows"
-LINUX = "Linux"
-MACOS = "Darwin"
 
 CONFIGS_DIR_PATH = Path(__file__).parent / "configs"
 
@@ -24,9 +21,9 @@ for arg in argv[1:]:
 if dry_run:
     print("Starting dry run (no files will be changed)...")
 
-CURRENT_OS = platform.system()
-if CURRENT_OS not in (WINDOWS, LINUX, MACOS):
-    exit(f"Error: the operating system '{CURRENT_OS}' is not supported.")
+current_os = get_running_os()
+if current_os == OS.UNKNOWN:
+    exit(f"Error: your operating system is not supported.\n{USAGE}")
 
 # A config is pending if it's not already up to date in its installed location.
 # We want to keep track of these in particular because these are where issues may arise,
@@ -35,14 +32,13 @@ pending_config_count = 0
 successfully_installed_count = 0
 
 for config in INSTALLATION_CONFIGS:
-    if CURRENT_OS == WINDOWS:
-        install_path = config.windows_install_path
-    elif CURRENT_OS == LINUX:
-        install_path = config.linux_install_path
-    elif CURRENT_OS == MACOS:
-        install_path = config.macos_install_path
-    else:
-        raise AssertionError("Unreachable")
+    match current_os:
+        case OS.WINDOWS:
+            install_path = config.windows_install_path
+        case OS.LINUX:
+            install_path = config.linux_install_path
+        case OS.MACOS:
+            install_path = config.macos_install_path
 
     if install_path is None:
         continue
