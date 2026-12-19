@@ -1,5 +1,6 @@
 """Script that opens a given config file in the configured text editor, then installs the config."""
 
+import subprocess
 from sys import argv, exit
 
 from configuration import LINUX_EDITOR, MACOS_EDITOR, WINDOWS_EDITOR
@@ -24,3 +25,6 @@ match current_os:
         editor = LINUX_EDITOR
     case OS.MACOS:
         editor = MACOS_EDITOR
+
+subprocess.run([editor, config_path], check=False)
+
