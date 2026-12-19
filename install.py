@@ -1,15 +1,13 @@
 """Script that installs the config files"""
 
-from pathlib import Path
 from sys import argv, exit, stderr
 
 from configuration import INSTALLATION_CONFIGS
+from library.installation import InstallException, InstallResult, install_config
 from library.operating_system import OS, get_running_os
 
 USAGE = "USAGE: install.py [--dry-run]"
 
-
-CONFIGS_DIR_PATH = Path(__file__).parent / "configs"
 
 dry_run = False
 for arg in argv[1:]:
@@ -32,67 +30,22 @@ pending_config_count = 0
 successfully_installed_count = 0
 
 for config in INSTALLATION_CONFIGS:
-    match current_os:
-        case OS.WINDOWS:
-            install_path = config.windows_install_path
-        case OS.LINUX:
-            install_path = config.linux_install_path
-        case OS.MACOS:
-            install_path = config.macos_install_path
-
-    if install_path is None:
+    try:
+        install_result = install_config(config, current_os, dry_run)
+    except InstallException as e:
+        print(f"Error: {e}\n{USAGE}", file=stderr)
         continue
 
-    pending_config_count += 1
-
-    filepath = CONFIGS_DIR_PATH / config.filename
-    if not filepath.exists():
-        print(
-            f"Error: could not find file '{config.filename}' at '{filepath}'.",
-            file=stderr,
-        )
-        print("Continuing.")
-        continue
-    if filepath.is_dir():
-        print(f"Error: '{filepath}' is a directory, not a file.", file=stderr)
-        print("Continuing.")
-        continue
-
-    if config.filename != install_path.name:
-        # To aid with cross-compatibility, the filename of the final installed file is allowed to
-        # differ from that of the file stored in this repository.
-        print(f"Installing '{config.filename}' as '{install_path.name}'...")
-    else:
-        print(f"Installing '{config.filename}'...")
-
-    # Standardize on utf-8
-    file_contents = filepath.read_text(encoding="utf-8")
-
-    if install_path.is_file():
-        if file_contents != install_path.read_text(encoding="utf-8"):
-            # TODO prompt for now, but add backup capability later
-            # This protects against accidentally overwriting an existing file that the user may not
-            # have known about
-            ans = input(
-                f"Contents of the existing file at '{install_path}' differ from that of the file "
-                + "being installed. Overwrite (y/n)? "
-            )
-            if ans.lower() != "y":
-                print(f"'{config.filename}' not installed.")
-                continue
-        else:
-            print("Already up to date.")
-            pending_config_count -= 1
-            continue
-    else:
-        if not dry_run:
-            install_path.parent.mkdir(parents=True, exist_ok=True)
-
-    if not dry_run:
-        install_path.write_text(file_contents, encoding="utf-8")
-
-    print(f"'{install_path.name}' installed.")
-    successfully_installed_count += 1
+    match install_result:
+        case InstallResult.SUCCESSFULLY_INSTALLED:
+            pending_config_count += 1
+            successfully_installed_count += 1
+        case InstallResult.USER_CHOSE_NOT_TO_INSTALL:
+            pending_config_count += 1
+        case InstallResult.ALREADY_UP_TO_DATE:
+            pass
+        case InstallResult.NO_INSTALL_PATH_FOR_CURRENT_OS:
+            pass
 
 print("---")
 if dry_run:
