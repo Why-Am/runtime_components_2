@@ -73,3 +73,6 @@ export PAGER=less
 if [ -d "$HOME/bin" ]; then
     PATH="$HOME/bin:$PATH"
 fi
+
+# Rust
+. "$HOME/.cargo/env"
